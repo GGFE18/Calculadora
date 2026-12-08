@@ -114,6 +114,24 @@ details[open] summary::before{transform:rotate(90deg)}
 .item .v{text-align:right;font-weight:700;white-space:nowrap}
 .item .v small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .item .q{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);font-size:18px;color:var(--err)}
+/* ---------- computadora / tablet ancha: todo a la vista, sin pestañas ---------- */
+@media (min-width:900px){
+ body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start;max-width:1180px;margin:0 auto;padding:24px 28px 40px}
+ .top,.cot{grid-column:1/-1}
+ .top{margin-bottom:10px}
+ .vista,.vista.on{display:block;animation:none}
+ .tabs{display:none}
+ .modal{align-items:center;justify-content:center}
+ .modal .caja{max-width:520px;border-radius:22px;padding:22px}
+ #toast{bottom:32px}
+ .in{height:48px}
+}
+@media (min-width:1280px){
+ body{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr);max-width:1500px}
+ #v-calc{display:contents}
+ #v-calc > .card{grid-row:3}
+ #v-wa{grid-row:3}
+}
 </style>
 </head>
 <body>
@@ -227,7 +245,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <script src="nucleo.js"></script>
 <script>
 'use strict';
-const N = window.Nucleo, { d, fmt } = N, VERSION = '1.11 · 09/11/2026';
+const N = window.Nucleo, { d, fmt } = N, VERSION = '1.12 · 08/12/2026';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const guardado = (k, def) => { try { const v = localStorage.getItem('zc_' + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } };
 const guardar = (k, v) => { try { localStorage.setItem('zc_' + k, JSON.stringify(v)); } catch (e) {} };
@@ -388,7 +406,7 @@ function agregar() {
   guardar('items', ITEMS);
   const u = USOS[ANIO] = USOS[ANIO] || {}; u[IMP.ruc] = (u[IMP.ruc] || 0) + 1; guardar('usos', USOS);
   toast(`Agregado: ${fmt(mil(R.total))} para ${may(IMP.corto)}`);
-  limpiar(); pintarBadge();          // queda todo vacío salvo las cotizaciones
+  limpiar(); pintarBadge(); pintarWA();   // queda todo vacío salvo las cotizaciones
 }
 function pintarBadge() { const b = $('#badge'); b.hidden = !ITEMS.length; b.textContent = ITEMS.length; }
 
@@ -478,7 +496,7 @@ function usarCot(forzar) {
     if (!v) continue;
     const el = $(`[data-k="${k}"]`); if (forzar || !el.value) { el.value = v; C[k] = v; }
   }
-  calcular(); if (forzar) toast('Cambio del ' + x.fecha);
+  calcular(); if (forzar) toast((DIA === 0 && COT && COT.fuente === 'KITAPP' ? 'Cambio de KITAPP del ' : 'Cambio del ') + x.fecha);
 }
 // lista de importadores publicada con la web app (datos públicos del RUC)
 async function leerImps() {
@@ -492,14 +510,33 @@ async function leerImps() {
     guardar('imps', IMPS); guardar('imps_fecha', j.actualizado || '');
   } catch (e) { /* sin internet: queda la última */ }
 }
+/* Se pide la cotización al abrir, al volver a la app (el celular no la recarga sola), al pasar de día y
+   cada pocos minutos. ?t= evita copias viejas en el celular y en GitHub. Si llega una de fecha nueva,
+   reemplaza el cambio de los campos sin tener que actualizar la página. */
+let pidiendo = false;
 async function leerCot() {
+  if (pidiendo) return; pidiendo = true;
   try {
-    const r = await fetch('cotizacion.json', { cache: 'no-store' });
+    const r = await fetch('cotizacion.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
-    if (j && ((j.dias && j.dias.length) || (j.usd && j.fecha))) { COT = j; DIA = 0; guardar('cot', j); pintarCot(); usarCot(false); }
+    if (!(j && ((j.dias && j.dias.length) || (j.usd && j.fecha)))) return;
+    COT = j; guardar('cot', j);
+    const nueva = diasCot()[0].fecha;
+    if (nueva !== guardado('cot_aplicada', '')) {          // cotización de otro día: se usa sí o sí
+      DIA = 0; pintarCot(); usarCot(true); guardar('cot_aplicada', nueva);
+    } else { pintarCot(); usarCot(false); }
   } catch (e) { /* sin internet: queda la última guardada */ }
+  finally { pidiendo = false; ultimoDia = hoyTxt(); }
 }
+let ultimoDia = hoyTxt();
+function revisarCot() { if (document.visibilityState === 'visible') { if (ultimoDia !== hoyTxt()) pintarCot(); leerCot(); } }
+document.addEventListener('visibilitychange', revisarCot);
+window.addEventListener('focus', revisarCot);
+window.addEventListener('pageshow', revisarCot);
+window.addEventListener('online', revisarCot);
+// abierta: cada 5 min; si la que hay no es de hoy, cada 1 min hasta que Zzzz publique la nueva
+setInterval(() => { const L = diasCot(); const vieja = !L.length || L[0].fecha !== hoyTxt(); if (vieja || Date.now() % 300000 < 60000) revisarCot(); }, 60000);
 
 // ---------- ajustes ----------
 function infoImps() { $('#ajImpInfo').textContent = IMPS.length ? `${IMPS.length} importadores cargados` + (guardado('imps_fecha', '') ? ' · lista del ' + guardado('imps_fecha', '') : '') : 'Sin lista todavía: se baja sola con internet.'; }
@@ -533,7 +570,7 @@ function pintarSeg() { const s = d(AJ.seg); $('#lSegPct').textContent = fmt(s, s
 
 // ---------- inicio ----------
 (() => { const m = guardado('cambio_mano', null); if (m && !diasCot().length) for (const [k, v] of [['cusd', m.usd], ['creal', m.brl]]) if (v) { $(`[data-k="${k}"]`).value = v; C[k] = v; } })();
-pintarSeg(); pintarCot(); usarCot(false); pintarCalc(); pintarBadge(); leerCot(); leerImps();
+pintarSeg(); pintarCot(); usarCot(false); pintarCalc(); pintarBadge(); pintarWA(); leerCot(); leerImps();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
