@@ -113,6 +113,13 @@ details[open] summary::before{transform:rotate(90deg)}
 .item .m span{font-size:12.5px;color:var(--mut)}
 .item .v{text-align:right;font-weight:700;white-space:nowrap}
 .item .v small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.item .ver{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);color:var(--g1b);display:grid;place-items:center;padding:0;transition:transform .2s}
+.item .ver.abierto{transform:rotate(180deg)}
+.datos{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:6px 12px 12px;margin:2px 0 10px}
+.datos .det{margin-top:0;table-layout:fixed}
+.datos .det td{overflow-wrap:anywhere;white-space:normal}
+.datos .det td:first-child{width:52%}
+.datos .btn{height:44px;margin-top:10px}
 .item .q{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);font-size:18px;color:var(--err)}
 /* ---------- computadora / tablet ancha: todo a la vista, sin pestañas ---------- */
 @media (min-width:900px){
@@ -245,7 +252,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <script src="nucleo.js"></script>
 <script>
 'use strict';
-const N = window.Nucleo, { d, fmt } = N, VERSION = '1.12 · 08/12/2026';
+const N = window.Nucleo, { d, fmt } = N, VERSION = '1.14 · 08/12/2026';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const guardado = (k, def) => { try { const v = localStorage.getItem('zc_' + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } };
 const guardar = (k, v) => { try { localStorage.setItem('zc_' + k, JSON.stringify(v)); } catch (e) {} };
@@ -402,7 +409,11 @@ function agregar() {
     IMP = IMPS.find(x => x.ruc === ruc);
     if (!IMP) { IMP = { ruc, n: nombre.toUpperCase(), corto: may(nombre.split(/\s+/)[0]), im05: 0, manual: true, cambiado: true }; IMPS.push(IMP); guardar('imps', IMPS); }
   }
-  ITEMS.push({ ruc: IMP.ruc, corto: IMP.corto, total: R.total, iva: R.H.iva, tasa: R.T.total });
+  const nuevo = { ruc: IMP.ruc, corto: IMP.corto, n: IMP.n, total: R.total, iva: R.H.iva, tasa: R.T.total, imp: R.imp,
+               datos: { valor: C.valor || '', flete: C.flete || '', neto: C.neto || '', cusd: C.cusd || '', creal: C.creal || '',
+                        saFob: C.saFob || '', saPct: C.saPct || '', segAuto: C.segAuto !== false, seguro: C.seguro || '' } };
+  if (EDITANDO != null && EDITANDO <= ITEMS.length) ITEMS.splice(EDITANDO, 0, nuevo); else ITEMS.push(nuevo);
+  EDITANDO = null;
   guardar('items', ITEMS);
   const u = USOS[ANIO] = USOS[ANIO] || {}; u[IMP.ruc] = (u[IMP.ruc] || 0) + 1; guardar('usos', USOS);
   toast(`Agregado: ${fmt(mil(R.total))} para ${may(IMP.corto)}`);
@@ -418,16 +429,48 @@ function mensajeIM05() {
   for (const x of ITEMS) { const g = porRuc.get(x.ruc) || { corto: x.corto, monto: 0 }; g.monto += mil(x.total); porRuc.set(x.ruc, g); }
   return [...porRuc].map(([ruc, g]) => `${fmt(g.monto)} para ${may(g.corto)} ${ruc}`).join('\n') + `\nIva ${fmt(iva / 1000)}mil`;
 }
+// ---------- datos de cada cálculo agregado (desplegable) ----------
+const ABIERTOS = new Set();
+let EDITANDO = null;
+function datosItem(x, i) {
+  const D = x.datos;
+  if (!D) return '<div class="datos"><p class="ayuda">Este cálculo se agregó con una versión anterior: no tiene los datos guardados.</p></div>';
+  const f = (a, b) => b ? `<tr><td>${a}</td><td>${b}</td></tr>` : '';
+  return `<div class="datos"><table class="det">` +
+    f('Importador', esc(may(x.corto))) + f('Valor factura (FOB)', 'R$ ' + esc(D.valor)) + f('Flete', D.flete ? 'R$ ' + esc(D.flete) : 'R$ 0,00') +
+    f('Kilo neto', esc(D.neto || '0')) + f('Cambio USD', esc(D.cusd)) + f('Cambio R$', esc(D.creal)) +
+    (D.saFob ? f('Sin acuerdo', 'R$ ' + esc(D.saFob) + ' al ' + esc(D.saPct || '0') + ' %') : '') + (!D.segAuto ? f('Seguro a mano', 'R$ ' + esc(D.seguro || '0')) : '') +
+    (x.imp ? f('Valor imponible', gsTxt(x.imp)) : '') + f('Total general', gsTxt(x.total)) + f('Tasa portuaria', x.tasa ? gsTxt(x.tasa) : '') + f('IVA despachante', gsTxt(x.iva)) +
+    `</table><button class="btn" data-e="${i}">Modificar este cálculo</button></div>`;
+}
+// lleva los datos a Cálculo y saca el cálculo de la lista; al tocar Agregar vuelve corregido
+function editarItem(i) {
+  const x = ITEMS[i], D = x.datos; if (!D) return;
+  limpiar();
+  C.reg = 'IM05'; $$('#sReg button').forEach(b => b.classList.toggle('on', b.dataset.v === 'IM05'));
+  Object.assign(C, D);
+  $$('[data-k]').forEach(el => { if (el.dataset.k in D) el.value = D[el.dataset.k] || ''; });
+  $('#segAuto').checked = D.segAuto; $('#inSeg').disabled = D.segAuto;
+  if (D.saFob || !D.segAuto) $('#dMas').open = true;
+  elegir(IMPS.find(y => y.ruc === x.ruc) || { ruc: x.ruc, n: x.n || may(x.corto), corto: x.corto });
+  ABIERTOS.delete(x); ITEMS.splice(i, 1); guardar('items', ITEMS); EDITANDO = i;   // vuelve al mismo lugar
+  pintarCalc(); pintarWA();
+  const tab = document.querySelector('.tabs button[data-v="calc"]'); if (getComputedStyle($('.tabs')).display !== 'none') tab.click();
+  toast('Corregí los datos y tocá Agregar');
+}
 function pintarWA() {
   pintarBadge();
-  $('#items').innerHTML = ITEMS.length ? ITEMS.map((x, i) => `<div class="item"><div class="m"><input value="${esc(may(x.corto))}" data-i="${i}"><span>RUC ${x.ruc} · IVA desp. ${fmt(x.iva)}</span></div><div class="v">${fmt(mil(x.total))}<small>calculado ${fmt(x.total)}</small></div><button class="q" data-q="${i}" aria-label="Quitar">×</button></div>`).join('')
+  const flecha = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $('#items').innerHTML = ITEMS.length ? ITEMS.map((x, i) => `<div class="item"><div class="m"><input value="${esc(may(x.corto))}" data-i="${i}"><span>RUC ${x.ruc} · IVA desp. ${fmt(x.iva)}</span></div><div class="v">${fmt(mil(x.total))}<small>calculado ${fmt(x.total)}</small></div><button class="ver${ABIERTOS.has(x) ? ' abierto' : ''}" data-v="${i}" aria-label="Ver datos">${flecha}</button><button class="q" data-q="${i}" aria-label="Quitar">×</button></div>` + (ABIERTOS.has(x) ? datosItem(x, i) : '')).join('')
     : '<p class="ayuda">Todavía no agregaste nada. En Cálculo, con IM05, elegí el importador y tocá Agregar.</p>';
   $$('#items [data-i]').forEach(el => el.addEventListener('input', () => {
     const x = ITEMS[el.dataset.i]; x.corto = el.value.trim() || x.corto; guardar('items', ITEMS);
     const imp = IMPS.find(y => y.ruc === x.ruc); if (imp) { imp.corto = x.corto; imp.cambiado = true; guardar('imps', IMPS); }   // se recuerda
     $('#wPrev').textContent = mensajeIM05();
   }));
-  $$('#items [data-q]').forEach(b => b.onclick = () => { ITEMS.splice(+b.dataset.q, 1); guardar('items', ITEMS); pintarWA(); });
+  $$('#items [data-q]').forEach(b => b.onclick = () => { ABIERTOS.delete(ITEMS[+b.dataset.q]); ITEMS.splice(+b.dataset.q, 1); guardar('items', ITEMS); pintarWA(); });
+  $$('#items [data-v]').forEach(b => b.onclick = () => { const x = ITEMS[+b.dataset.v]; ABIERTOS.has(x) ? ABIERTOS.delete(x) : ABIERTOS.add(x); pintarWA(); });
+  $$('#items [data-e]').forEach(b => b.onclick = () => editarItem(+b.dataset.e));
   $('#wPrev').textContent = mensajeIM05() || '—';
   pintarCanon();
 }
