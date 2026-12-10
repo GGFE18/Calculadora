@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icono-192.png">
+<script>try { const t = JSON.parse(localStorage.getItem('zc_tema') || '""'); if (t) document.documentElement.dataset.tema = t; const o = localStorage.getItem('zc_op'); if (o != null) document.documentElement.style.setProperty('--op', (1 - (+o) / 100).toFixed(2)); } catch (e) {}</script>
 <style>
 :root{--bg1:#0b1230;--bg2:#1a1145;--g1a:#1e6bff;--g1b:#19d3f5;--g2a:#7b3bff;--g2b:#e44bd6;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.10);--line:rgba(255,255,255,.13);--txt:#eef2ff;--mut:#a5b0d6;--ok:#34d399;--err:#fb7185;--warn:#fbbf24}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -22,7 +23,8 @@ button{cursor:pointer}
 .top h1{font-size:22px;margin:0;flex:1}
 .top h1 small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
 .ibtn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);display:grid;place-items:center;padding:0}
-.card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(10px);margin-bottom:14px}
+:root{--op:.5;--cardc:#272b52}
+.card{background:color-mix(in srgb,var(--cardc) calc(var(--op) * 100%),transparent);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(10px);margin-bottom:14px}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .head h2{font-size:19px;margin:0;flex:1}
 .ico{width:44px;height:44px;flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
@@ -78,6 +80,9 @@ details[open] summary::before{transform:rotate(90deg)}
 .prev{background:#0b141a;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;margin-top:12px;border:1px solid var(--line)}
 .prev .mono{font-family:Consolas,"Roboto Mono","Courier New",monospace;white-space:pre;display:block;overflow-x:auto}
 .nota{font-size:13.5px;color:var(--mut);background:var(--glass);border-left:3px solid var(--warn);border-radius:10px;padding:10px 12px;margin-top:12px}
+.card.cambio{padding:12px 16px 14px}
+.card.cambio .cot{margin:0 0 2px}
+.card.cambio .campo{margin-top:8px}
 .cot{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin:-4px 2px 12px;flex-wrap:wrap}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:rgba(11,18,48,.88);backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:5}
 .tabs button{flex:1;background:none;border:none;border-radius:14px;padding:6px 4px;color:var(--mut);font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -124,7 +129,7 @@ details[open] summary::before{transform:rotate(90deg)}
 /* ---------- computadora / tablet ancha: todo a la vista, sin pestañas ---------- */
 @media (min-width:900px){
  body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start;max-width:1180px;margin:0 auto;padding:24px 28px 40px}
- .top,.cot{grid-column:1/-1}
+ .top{grid-column:1/-1}
  .top{margin-bottom:10px}
  .vista,.vista.on{display:block;animation:none}
  .tabs{display:none}
@@ -136,9 +141,57 @@ details[open] summary::before{transform:rotate(90deg)}
 @media (min-width:1280px){
  body{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr);max-width:1500px}
  #v-calc{display:contents}
- #v-calc > .card{grid-row:3}
- #v-wa{grid-row:3}
+ #v-calc > *{grid-row:2}
+ #v-wa{grid-row:2}
 }
+/* ---------- temas de color (Ajustes) ---------- */
+/* Carmesí: casi negro, bordes rojo carmesí, acento celeste con letra oscura */
+html[data-tema="rojo"]{--bg1:#07080d;--bg2:#12070b;--g1a:#16e0e8;--g1b:#16e0e8;--g2a:#c0132e;--g2b:#5a0b1c;--cardc:#1f0a12;--line:rgba(190,30,55,.55);background:#07080d}
+html[data-tema="rojo"] body{background:radial-gradient(600px 420px at 100% 0%,rgba(150,15,40,.22),transparent 60%),radial-gradient(500px 420px at 0% 100%,rgba(22,224,232,.08),transparent 60%),linear-gradient(160deg,#07080d,#100609);background-attachment:fixed}
+html[data-tema="rojo"] .card{border:1.5px solid #8e1a2e;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 10px 30px rgba(120,10,30,.18)}
+html[data-tema="rojo"] .in{background:#11070b;border:1.5px solid #6f1325}
+html[data-tema="rojo"] .in:focus{border-color:#16e0e8;box-shadow:0 0 0 3px rgba(22,224,232,.2)}
+html[data-tema="rojo"] .seg{background:#14070c;border:1.5px solid #8e1a2e}
+html[data-tema="rojo"] .seg button.on{background:#16e0e8;color:#0a1a1f;box-shadow:none}
+html[data-tema="rojo"] .btn{background:#3a1820;border:1.5px solid #7a1628}
+html[data-tema="rojo"] .btn.p{background:#16e0e8;color:#0a1a1f;border:none;box-shadow:0 6px 18px rgba(22,224,232,.25)}
+html[data-tema="rojo"] .item .ver,html[data-tema="rojo"] .item .q{background:#2a0f17;border-color:#7a1628}
+html[data-tema="rojo"] .tabs{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);border:1.5px solid #8e1a2e;border-radius:26px;background:rgba(30,8,14,.94);padding:8px}
+html[data-tema="rojo"] .tabs button.on{background:#16e0e8;color:#0a1a1f}
+html[data-tema="rojo"] .tabs button.on svg{filter:brightness(.2)}
+html[data-tema="rojo"] .kpi.a{background:linear-gradient(135deg,#0a9aa1,#16e0e8);color:#06191c} html[data-tema="rojo"] .kpi.b{background:linear-gradient(135deg,#17364F,#2b5f86)}
+html[data-tema="rojo"] .kpi.c{background:linear-gradient(135deg,#411E3A,#6e2f63)} html[data-tema="rojo"] .kpi.d{background:linear-gradient(135deg,#5a0b1c,#c0132e)}
+html[data-tema="rojo"] .kpi.t{background:linear-gradient(135deg,#8e1a2e,#c0132e);box-shadow:0 10px 26px rgba(192,19,46,.3)}
+html[data-tema="rojo"] #gA stop:first-child{stop-color:#16e0e8} html[data-tema="rojo"] #gA stop:last-child{stop-color:#0a7f86}
+html[data-tema="rojo"] #gC stop:first-child{stop-color:#c0132e} html[data-tema="rojo"] #gC stop:last-child{stop-color:#16e0e8}
+html[data-tema="rojo"] .modal .caja,html[data-tema="rojo"] .lista{background:#16070c;border-color:#8e1a2e}
+html[data-tema="rojo"] .datos{background:#12060a;border-color:#6f1325}
+.rango{width:100%;accent-color:var(--g1b);height:30px}
+html[data-tema="coral"]{--bg1:#0C0827;--bg2:#14194D;--g1a:#25387A;--g1b:#1EA598;--g2a:#5950B8;--g2b:#1EA598;background:#0C0827}
+html[data-tema="coral"] .kpi.a{background:linear-gradient(135deg,#178a80,#1EA598)} html[data-tema="coral"] .kpi.b{background:linear-gradient(135deg,#25387A,#3a55ad)} html[data-tema="coral"] .kpi.c{background:linear-gradient(135deg,#5950B8,#7a71e0)} html[data-tema="coral"] .kpi.d{background:linear-gradient(135deg,#14194D,#2c3c86)}
+html[data-tema="coral"] .kpi.t{background:linear-gradient(135deg,#5950B8,#1EA598);box-shadow:0 10px 26px #1EA59855}
+html[data-tema="coral"] .btn.p{background:linear-gradient(90deg,#5950B8,#1EA598);box-shadow:0 8px 20px #5950B855}
+html[data-tema="coral"] .seg button.on{background:linear-gradient(90deg,#5950B8,#25387A);box-shadow:0 6px 16px #5950B855}
+html[data-tema="coral"] #gA stop:first-child{stop-color:#5950B8} html[data-tema="coral"] #gA stop:last-child{stop-color:#1EA598}
+html[data-tema="coral"] #gC stop:first-child{stop-color:#5950B8} html[data-tema="coral"] #gC stop:last-child{stop-color:#25387A}
+html[data-tema="coral"] .tabs{background:#0C0827e6} html[data-tema="coral"] .modal .caja{background:#14194D} html[data-tema="coral"] .lista{background:#14194D}
+html[data-tema="panel"]{--bg1:#1f2230;--bg2:#3a3c52;--g1a:#2ee6d6;--g1b:#2ee6d6;--g2a:#a77bff;--g2b:#c86dd7;background:#1f2230}
+html[data-tema="panel"] .kpi.a{background:linear-gradient(135deg,#17a69c,#2ee6d6)} html[data-tema="panel"] .kpi.b{background:linear-gradient(135deg,#6c5ce7,#a77bff)} html[data-tema="panel"] .kpi.c{background:linear-gradient(135deg,#454a62,#5a5f7c)} html[data-tema="panel"] .kpi.d{background:linear-gradient(135deg,#9b4fc4,#c86dd7)}
+html[data-tema="panel"] .kpi.t{background:linear-gradient(135deg,#2ee6d6,#a77bff);box-shadow:0 10px 26px #a77bff55}
+html[data-tema="panel"] .btn.p{background:linear-gradient(90deg,#20c4b6,#a77bff);box-shadow:0 8px 20px #20c4b655}
+html[data-tema="panel"] .seg button.on{background:linear-gradient(90deg,#2ee6d6,#7b5cff);box-shadow:0 6px 16px #2ee6d655}
+html[data-tema="panel"] #gA stop:first-child{stop-color:#2ee6d6} html[data-tema="panel"] #gA stop:last-child{stop-color:#a77bff}
+html[data-tema="panel"] #gC stop:first-child{stop-color:#a77bff} html[data-tema="panel"] #gC stop:last-child{stop-color:#2ee6d6}
+html[data-tema="panel"] .tabs{background:#1f2230e6} html[data-tema="panel"] .modal .caja{background:#3a3c52} html[data-tema="panel"] .lista{background:#3a3c52}
+html[data-tema="panel"]{--cardc:#43465e}
+html[data-tema="panel"] .card{border-color:rgba(255,255,255,.10);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+html[data-tema="coral"]{--cardc:#272862}
+html[data-tema="panel"] .in{background:rgba(0,0,0,.25)}
+.temas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.temas button{border:2px solid var(--line);background:var(--glass);border-radius:14px;padding:10px;text-align:left;font-weight:600;font-size:14.5px}
+.temas button.on{border-color:var(--g1b)}
+.temas i{display:flex;height:16px;border-radius:6px;overflow:hidden;margin-bottom:6px}
+.temas i b{flex:1}
 </style>
 </head>
 <body>
@@ -163,10 +216,17 @@ details[open] summary::before{transform:rotate(90deg)}
  <h1>Calculadora<small>Despachos IC04 · IM05</small></h1>
  <button class="ibtn" onclick="abrirAjustes()" aria-label="Ajustes"><svg style="width:28px;height:28px"><use href="#i-ajus"/></svg></button>
 </div>
-<div class="cot" id="cot"></div>
 
 <!-- ===================== CÁLCULO ===================== -->
 <section class="vista on" id="v-calc">
+ <div class="colForm">
+ <div class="card cambio">
+  <div class="cot" id="cot"></div>
+  <div class="fila2">
+   <div class="campo"><p class="lb">Cambio USD</p><input class="in" data-k="cusd" inputmode="decimal" placeholder="0,00"></div>
+   <div class="campo" id="cCreal"><p class="lb">Cambio R$</p><input class="in" data-k="creal" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+ </div>
  <div class="card">
   <div class="fila2">
    <div class="seg" id="sReg"><button data-v="IC04">IC04</button><button data-v="IM05">IM05</button></div>
@@ -179,10 +239,6 @@ details[open] summary::before{transform:rotate(90deg)}
   <div class="campo"><p class="lb" id="lValor">Valor factura (FOB) USD</p><input class="in" data-k="valor" inputmode="decimal" placeholder="0,00"></div>
   <div class="campo" id="cFlete"><p class="lb" id="lFlete">Flete USD</p><input class="in" data-k="flete" inputmode="decimal" placeholder="0,00"><p class="ayuda" id="aFlete"></p></div>
   <div class="campo" id="cFleteUsd"><p class="lb">Flete del CRT en USD</p><input class="in" data-k="fleteUsd" inputmode="decimal" placeholder="0,00"><p class="ayuda" id="aFleteUsd"></p></div>
-  <div class="fila2">
-   <div class="campo"><p class="lb">Cambio USD</p><input class="in" data-k="cusd" inputmode="decimal" placeholder="0,00"></div>
-   <div class="campo" id="cCreal"><p class="lb">Cambio R$</p><input class="in" data-k="creal" inputmode="decimal" placeholder="0,00"></div>
-  </div>
   <div class="campo" id="cBruto"><p class="lb">Kilo bruto (tasa)</p><input class="in" data-k="bruto" inputmode="numeric" placeholder="0"></div>
   <div class="campo" id="cNeto"><p class="lb">Kilo neto (tasa)</p><input class="in" data-k="neto" inputmode="numeric" placeholder="0"></div>
   <details class="mas" id="dMas"><summary>Más opciones <span style="color:var(--mut);font-weight:400">· sin acuerdo, días, seguro</span></summary>
@@ -196,6 +252,7 @@ details[open] summary::before{transform:rotate(90deg)}
    </div>
   </details>
   <div class="fila2" id="botCalc" style="margin-top:14px"><button class="btn" onclick="limpiar()">Limpiar</button><button class="btn p" id="bAgregar" onclick="agregar()">Agregar</button></div>
+ </div>
  </div>
 
  <div class="card">
@@ -239,6 +296,8 @@ details[open] summary::before{transform:rotate(90deg)}
  <div class="caja">
   <div class="head"><svg class="ico"><use href="#i-ajus"/></svg><h2>Ajustes</h2></div>
   <div class="campo"><p class="lb">Canon de oficialización IC04 (2,5 jornales) Gs.</p><input class="in" id="ajCanon" inputmode="numeric"><p class="ayuda">IM05 usa la quinta parte (½ jornal).</p></div>
+  <div class="campo"><p class="lb">Colores</p><div class="temas" id="ajTemas"><button data-tema=""><i><b style=background:#0b1230></b><b style=background:#1e6bff></b><b style=background:#7b3bff></b><b style=background:#19d3f5></b></i>Original</button><button data-tema="rojo"><i><b style=background:#07080d></b><b style=background:#8e1a2e></b><b style=background:#c0132e></b><b style=background:#16e0e8></b></i>Carmesí</button><button data-tema="coral"><i><b style=background:#0C0827></b><b style=background:#25387A></b><b style=background:#5950B8></b><b style=background:#1EA598></b></i>Coral</button><button data-tema="panel"><i><b style=background:#2b2e3e></b><b style=background:#2ee6d6></b><b style=background:#a77bff></b><b style=background:#c86dd7></b></i>Panel</button></div></div>
+  <div class="campo"><p class="lb" style="display:flex;justify-content:space-between"><span>Transparencia de los bloques</span><span id="ajOpTxt"></span></p><input type="range" class="rango" id="ajOp" min="0" max="90" step="5"><p class="ayuda">A la izquierda, bloques sólidos; a la derecha, más transparentes.</p></div>
   <div class="campo"><p class="lb">Seguro %</p><input class="in" id="ajSeg" inputmode="decimal"><p class="ayuda">Siempre 1 % salvo que lo cambies.</p></div>
   <div class="campo"><p class="lb">Importadores (de Zzzz)</p><p class="ayuda" id="ajImpInfo"></p>
    <div class="fila2" style="margin-top:8px"><label class="btn" style="cursor:pointer">Cargar lista<input type="file" id="ajImpFile" accept=".json,application/json" hidden></label><button class="btn" onclick="impManual()">Agregar a mano</button></div></div>
@@ -252,7 +311,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <script src="nucleo.js"></script>
 <script>
 'use strict';
-const N = window.Nucleo, { d, fmt } = N, VERSION = '1.14 · 08/12/2026';
+const N = window.Nucleo, { d, fmt } = N, VERSION = '1.16 · 09/12/2026';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const guardado = (k, def) => { try { const v = localStorage.getItem('zc_' + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } };
 const guardar = (k, v) => { try { localStorage.setItem('zc_' + k, JSON.stringify(v)); } catch (e) {} };
@@ -316,7 +375,6 @@ function pintarCalc() {
   $('#lFlete').textContent = im05 ? 'Flete R$' : 'Flete USD';
   $('#aFlete').textContent = im05 ? 'R$ 30 por camión' : '';
   $('#cFleteUsd').style.display = !im05 && real ? '' : 'none';
-  $('#cCreal').style.visibility = im05 || real ? 'visible' : 'hidden';
   $('#cBruto').style.display = im05 ? 'none' : '';
   $('#cNeto').style.display = im05 ? '' : 'none';
   $('#cDias').style.visibility = im05 ? 'hidden' : 'visible';
@@ -581,6 +639,19 @@ window.addEventListener('online', revisarCot);
 // abierta: cada 5 min; si la que hay no es de hoy, cada 1 min hasta que Zzzz publique la nueva
 setInterval(() => { const L = diasCot(); const vieja = !L.length || L[0].fecha !== hoyTxt(); if (vieja || Date.now() % 300000 < 60000) revisarCot(); }, 60000);
 
+// ---------- tema de color ----------
+function ponerTema(t) {
+  if (t) document.documentElement.dataset.tema = t; else delete document.documentElement.dataset.tema;
+  const c = { '': '#0b1230', rojo: '#07080d', coral: '#0C0827', panel: '#1f2230' }[t || ''];
+  document.querySelector('meta[name=theme-color]').setAttribute('content', c);
+  $$('#ajTemas button').forEach(b => b.classList.toggle('on', b.dataset.tema === (t || '')));
+}
+$$('#ajTemas button').forEach(b => b.onclick = () => { guardar('tema', b.dataset.tema); ponerTema(b.dataset.tema); });
+ponerTema(guardado('tema', ''));
+// transparencia de los bloques: 0 = sólido, 90 = casi transparente
+function ponerOp(v) { v = Math.max(0, Math.min(90, +v)); document.documentElement.style.setProperty('--op', (1 - v / 100).toFixed(2)); $('#ajOp').value = v; $('#ajOpTxt').textContent = v + ' %'; }
+$('#ajOp').oninput = e => { ponerOp(e.target.value); guardar('op', +e.target.value); };
+ponerOp(guardado('op', 50));
 // ---------- ajustes ----------
 function infoImps() { $('#ajImpInfo').textContent = IMPS.length ? `${IMPS.length} importadores cargados` + (guardado('imps_fecha', '') ? ' · lista del ' + guardado('imps_fecha', '') : '') : 'Sin lista todavía: se baja sola con internet.'; }
 function abrirAjustes() { $('#ajCanon').value = fmt(AJ.canon); $('#ajSeg').value = String(AJ.seg).replace('.', ','); $('#version').textContent = 'Versión ' + VERSION; infoImps(); $('#mAjustes').classList.add('on'); }
